@@ -7,7 +7,7 @@
 - **Default Theme:** **Light Mode default** (`#EBF0F9` soft pearl-blue canvas, `#DCE5F5` secondary band, `#FFFFFF` layered glass surfaces, `#080E21` ink, `#3F4E6C` muted, Electric Blue `#1D4ED8`, Cyan `#0891B2`, Violet `#6D28D9`) with a seamless **Dark Mode** alternative (`#050814` deep midnight navy, `#090E22` secondary band, `#0E1629` dark glass, `#F4F7FF` ink, `#98A7C4` muted, Electric Sky `#60A5FA`, Cyan `#22D3EE`, Violet `#A78BFA`), persisted in `localStorage` (`interactup-theme`).
 - **Navigation Shell:** Slim 64px frosted glass top bar (`Sidebar.jsx`) with hamburger drawer trigger, `InteractUp.` wordmark, Light/Dark toggle (`#btn-theme-toggle`), and `Team Login` (`#btn-team-login-trigger`). **Sidebar collapsed/hidden by default on all viewports** — slides out with all **11 verified InteractUp menu items**, theme control, and Team Login.
 - **Backend & Auth Mode:** Original backend code, API schemas, and Firebase credentials have **not** been provided. Phase 1 uses **clearly labeled mock data** (`client/src/data/mockPublicData.js`) behind a **replaceable adapter** (`client/src/services/interactupAdapter.js`, `connected: false`).
-- **Current Gate:** **Phase 1 Spatial Hero Lab upgrade is COMPLETE — stopped here for live review before Phase 2.**
+- **Current Gate:** **Phase 3 (Waves 3A, 3B, 3C — all 9 inner pages + upgraded Impact Modal) is COMPLETE on branch `phase-2` (not committed/pushed) — ready for local review.**
 
 ## 2. Reference Sites
 - **Functional Reference:** `https://interactup.in/` (public HTML, `/booth`, `/immersion.html`, `index.css`, `app.js` audited directly).
@@ -38,6 +38,18 @@
   - Added `data-view={item.id}` on all 11 drawer links and `aria-pressed={isDark}` on `#btn-theme-toggle`.
   - Added `/booth` and `/immersion.html` initial pathname resolution alongside hash routing in `Home.jsx`.
 - [x] **Slim Top Bar + Frosted 11-Item Slide-Out Drawer** (`Sidebar.jsx`) + **`TeamLoginModal.jsx`** (`UI Review Preview — Auth Not Connected`).
+- [x] **Phase 3 Inner Page Development (Waves 3A → 3B → 3C, all lazy-loaded, zero new deps):**
+  - `data/innerPagesData.js`: verified copy extracted from `interactup.in` HTML, `/immersion.html`, and `app.js` (`BOOTH_TOPICS`, `FILLER_WORDS`, `MATCHMAKER_STEPS`, `STREAK_ACCOMPLISHMENTS`, `ANNOUNCEMENTS_VERIFIED`, `COMMITTEE_BENEFITS`, `IMMERSION_PILLARS`, `IMMERSION_STAGES`, `STARTUP_GUIDELINES`, `NUTRIENTS_STEPS`, `GALLERY_FILTERS`).
+  - **Wave 3A:** `SpeakBoothPage.jsx` (`#booth` / `/booth`), `MatchmakerPage.jsx` (`#matchmaker`), `StreakArenaPage.jsx` (`#streak`).
+  - **Wave 3B:** `ImmersionPage.jsx` (`#immersion` / `/immersion.html`), `AnnouncementsPage.jsx` (`#announcements`), `CommitteePage.jsx` (`#committee`).
+  - **Wave 3C:** `StartupLaunchPage.jsx` (`#startup`), `MindNutrientsPage.jsx` (`#nutrients`), `GalleryPage.jsx` (`#gallery`), `ImpactModal.jsx` (`#impact-showcase-modal`).
+- [x] **Phase 2 Approved Globe & Motion Polish (`phase-2` branch):**
+  - `HeroGlobe.jsx`: subtle 72-tick `CoordinateRing`, smooth longitude/latitude hover rotation bias via `driftRef`, boosted Light Mode halo opacity (`0.48 → 0.62`).
+  - `HeroGlobeFallback.jsx`: matching subtle segmented SVG coordinate tick ring (`0 bytes` of Three.js on mobile).
+  - `Sidebar.jsx`: top-bar `useScroll` + `useSpring` 2px gradient **scroll-progress hairline** (hidden under reduced motion) + shared `layoutId` active link pill (`drawer-active-bg`) & rail (`drawer-active-rail`) + subtle link hover nudge.
+  - `Hero.jsx`: gentle ScrollTrigger globe-stage elevation/fade departure into the Manifesto band.
+  - `HomeLounge.jsx`: `<Reveal>` + feathered transition bridges on Campus Partnerships, FAQ, and Portal bands; `layoutId="live-project-active-rail"` on Live Projects track selector; `layoutId="initiative-filter-pill"` + `AnimatePresence` / `layout` on the 13 Initiatives grid; `.spotlight-card` sheen extended to Campus Benefits, FAQ, and Portal; FAQ accordion ease updated to `[0.16, 1, 0.3, 1]`.
+  - `Home.jsx`: `AnimatePresence mode="wait"` smooth transitions between `Home Lounge` and all 10 preserved sidebar views.
 - [x] **Preserved Home Lounge** (`HomeLounge.jsx`): Manifesto band directly below hero with full quote (*"You don't have to be great to start, but you have to start to be great."*), WhatsApp/LinkedIn/Impact links, 3 quick-entry chips, Work Promise (3 pathways), Live Projects (6 tracks), Initiatives (13 items + filter), Campus Partnerships (6 verified/annotated + 7th flagged unverified), FAQ (4 Q&As), Centralized Application Portal (`#portal`), Footer (`LinkedIn`, `Instagram`), and `PhasePreview.jsx` stubs for the other 10 sidebar items.
 
 ## 4. Verified WCAG Contrast (Programmatically Checked)
@@ -45,16 +57,18 @@
 - **Dark Mode:** `ink/bg` **18.64:1** AAA · `muted/bg` **8.24:1** AAA · `bg/electric-sky (#60A5FA)` **7.86:1** AAA · `bg/cyan (#22D3EE)` **11.05:1** AAA · `bg/violet (#A78BFA)` **7.34:1** AAA.
 
 ## 5. Build & Chunk Snapshot
-- `vite build`: **1.66s, zero warnings**.
-- Initial preloaded JS (**174.04 kB gz** — within ≤180 kB budget, 0 bytes of `three-vendor` on mobile):
-  - `index`: **31.41 kB gz** (`111.62 kB` raw)
-  - `motion-vendor`: **42.40 kB gz**
+- `vite build`: **1.70s, zero warnings**.
+- Initial preloaded JS (**179.06 kB gz** — within ≤180 kB budget, 0 bytes of `three-vendor` or inner pages on initial load):
+  - `index`: **33.01 kB gz** (`118.41 kB` raw)
+  - `motion-vendor`: **45.80 kB gz** (`138.39 kB` raw)
   - `gsap-vendor`: **52.74 kB gz**
-  - `react-vendor`: **47.49 kB gz**
-  - CSS: **10.98 kB gz** (`61.39 kB` raw)
+  - `react-vendor`: **47.51 kB gz**
+  - CSS: **10.90 kB gz** (`57.78 kB` raw)
 - Lazy-loaded chunks:
-  - `HeroGlobe`: **3.66 kB gz**
-  - `FluidOrb`: **2.18 kB gz**
+  - `StartupLaunchPage`: **1.41 kB gz** · `MindNutrientsPage`: **1.41 kB gz** · `GalleryPage`: **1.63 kB gz**
+  - `AnnouncementsPage`: **1.64 kB gz** · `CommitteePage`: **1.92 kB gz** · `ImmersionPage`: **2.21 kB gz**
+  - `MatchmakerPage`: **2.74 kB gz** · `StreakArenaPage`: **3.47 kB gz** · `SpeakBoothPage`: **6.42 kB gz**
+  - `innerPagesData`: **3.53 kB gz** · `FluidOrb`: **2.18 kB gz** · `HeroGlobe`: **3.92 kB gz**
   - `three-vendor`: **223.97 kB gz** (desktop WebGL only — excluded from `<link rel="modulepreload">`)
 
 ## 6. Page-by-Page Redesign Checklist
@@ -63,16 +77,16 @@
 | Slim Top Bar + Frosted Drawer (14 controls) | `#main-sidebar` | **Done (Phase 1)** |
 | Home Lounge + WebGL Atmosphere + Fresnel Globe | `/` (`#view-home`) | **Done (Phase 1)** |
 | Team Login Modal | `#team-login-modal` | **UI Preview (Phase 1)** |
-| Immersion | `#immersion`, `/immersion.html` | Not Started (Phase 2) |
-| Speak Booth | `#booth`, `/booth` | Not Started (Phase 2–3) |
-| Event Gallery + Lightbox | `#gallery` | Not Started (Phase 2) |
-| Streak Arena + Formatter | `#streak` | Not Started (Phase 2) |
-| Circle Matches (3-step Quiz) | `#matchmaker` | Not Started (Phase 2) |
-| Announcements & Newsletters | `#announcements` | Not Started (Phase 2) |
-| National Core Committee | `#committee` | Not Started (Phase 2) |
-| Startup Launch | `#startup` | Not Started (Phase 2) |
-| Mind Nutrients | `#nutrients` | Not Started (Phase 2) |
-| Impact & Brand Modal | `#impact` | Not Started (Phase 2) |
+| Immersion | `#immersion`, `/immersion.html` | **Done (Wave 3B)** |
+| Speak Booth | `#booth`, `/booth` | **Done (Wave 3A)** |
+| Event Gallery + Lightbox | `#gallery` | **Done (15 local PNGs + 4 remote MP4 reels + lightbox)** |
+| Streak Arena + Formatter | `#streak` | **Done (Wave 3A)** |
+| Circle Matches (3-step Quiz) | `#matchmaker` | **Done (Wave 3A)** |
+| Announcements & Newsletters | `#announcements` | **Done (Wave 3B — 3 verified entries)** |
+| National Core Committee | `#committee` | **Done (Wave 3B — roster pending)** |
+| Startup Launch | `#startup` | **Done (Wave 3C)** |
+| Mind Nutrients | `#nutrients` | **Done (Wave 3C)** |
+| Impact & Brand Modal | `#impact` | **Done (Wave 3C)** |
 | Member Portal (7 tabs) / Admin Master (8 forms) | modals | Not Started / **API Unverified** |
 
 ## 7. Key Files
@@ -80,7 +94,8 @@
 - `client/src/components/layout/{Sidebar.jsx,TeamLoginModal.jsx,ImpactModal.jsx}`
 - `client/src/components/home/{HomeLounge.jsx,PhasePreview.jsx,BoothOrb.jsx,DistrictRail.jsx}`
 - `client/src/components/viora/{FluidOrb.jsx,BounceSidebar.jsx,ScrollProgress.jsx,MinimalCarousel.jsx,RunActionButton.jsx}`
-- `client/src/data/{campusHubs.js,districts.js,mockPublicData.js}`
+- `client/src/pages/inner/{SpeakBoothPage,MatchmakerPage,StreakArenaPage,ImmersionPage,AnnouncementsPage,CommitteePage,StartupLaunchPage,MindNutrientsPage,GalleryPage}.jsx`
+- `client/src/data/{campusHubs.js,districts.js,mockPublicData.js,innerPagesData.js}`
 - `client/src/services/interactupAdapter.js`
 - `client/src/hooks/{useTheme.js,useMediaQuery.js,useScrollTo.js}`
 - `client/src/styles/{tokens.css,base.css}`
@@ -91,7 +106,10 @@
 - Host Chrome remote debugging is unavailable (`DevToolsActivePort` ENOENT), so automated browser screenshots could not run; preview manually at `http://localhost:5173/`.
 - `server/` remains an earlier decoupled placeholder scaffold with 2 transitive npm audit notices.
 
-## 9. Next Steps (Phase 1 Polish Complete — Ready for Phase 2 Approval)
-- **Motion Polish Status:** Implemented and built cleanly (`1.66s`, zero warnings). All menus, routes, modals (`#impact-showcase-modal`, `#team-login-modal`), mobile WhatsApp header button, mock adapters (`connected: false`), and reduced-motion fallbacks are intact.
-- **Note on Live Browser Reference:** `maison-orvelle-three.vercel.app` was audited from its public production bundles (`index-AJ2dbD2V.css`, `index-B2ykVZEC.js`) because host Chrome remote debugging was unavailable (`DevToolsActivePort` ENOENT).
-- **Ready for Phase 2:** On user confirmation after reviewing `http://localhost:5173/`, begin full redesign of `Immersion`, `Speak Booth`, `Event Gallery`, `Streak Arena`, `Circle Matches`, `Announcements`, `National Core Committee`, `Startup Launch`, `Mind Nutrients`, and `Impact & Brand`.
+## 9. Next Steps (Phase 3 Complete — Ready for Review)
+- **Git Status:** All Phase 2 & Phase 3 changes live uncommitted on branch **`phase-2`** (`master` and `phase-2-clean` untouched; nothing committed or pushed).
+- **Backend / Runtime Dependencies Remaining:**
+  - `/api/public-data`, `/api/portal-data`, `/api/member-action`, `/api/admin-save`, `/api/admin-set-member-password` schemas & server logic.
+  - Firebase project config / Auth / Firestore (`interactup_config`) for Team Login, Member Portal (7 tabs), Admin Master (8 forms), live Announcements feed, Committee roster/portraits, Event Gallery media URLs, and dynamic `#impact-showcase-modal` events.
+  - Cohort Budget Estimator exact formula (linked to live `https://interactup.in/immersion.html`).
+  - Live peer online counter inside Circle Matches & verified certificate rank thresholds inside Streak Arena.

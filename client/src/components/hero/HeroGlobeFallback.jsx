@@ -45,6 +45,19 @@ export function HeroGlobeFallback({ theme = 'light' }) {
 
         <path d="M 248 188 Q 276 248 216 286" fill="none" stroke={cViolet} strokeWidth="2" />
 
+        {/* Subtle segmented coordinate tick ring */}
+        <g className="orbit-slow" opacity={isDark ? '0.32' : '0.24'}>
+          <circle
+            cx="240"
+            cy="210"
+            r="146"
+            fill="none"
+            stroke={cBlue}
+            strokeWidth="5"
+            strokeDasharray="1.5 11.2"
+          />
+        </g>
+
         {/* Counter-rotating subtle orbit dust rings */}
         <g className="orbit-slow" opacity="0.55">
           <circle cx="240" cy="210" r="168" fill="none" stroke={cCyan} strokeWidth="0.9" strokeDasharray="3 18" />

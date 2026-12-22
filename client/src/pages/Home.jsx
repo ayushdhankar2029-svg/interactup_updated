@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowUpRight } from 'lucide-react'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { TeamLoginModal } from '@/components/layout/TeamLoginModal'
@@ -10,8 +11,27 @@ import { EXTERNAL_LINKS, SIDEBAR_NAV_ITEMS } from '@/data/mockPublicData'
 import { useScrollTo } from '@/hooks/useScrollTo'
 import { useTheme } from '@/hooks/useTheme'
 
+const SpeakBoothPage = lazy(() => import('@/pages/inner/SpeakBoothPage'))
+const MatchmakerPage = lazy(() => import('@/pages/inner/MatchmakerPage'))
+const StreakArenaPage = lazy(() => import('@/pages/inner/StreakArenaPage'))
+const ImmersionPage = lazy(() => import('@/pages/inner/ImmersionPage'))
+const AnnouncementsPage = lazy(() => import('@/pages/inner/AnnouncementsPage'))
+const CommitteePage = lazy(() => import('@/pages/inner/CommitteePage'))
+const StartupLaunchPage = lazy(() => import('@/pages/inner/StartupLaunchPage'))
+const MindNutrientsPage = lazy(() => import('@/pages/inner/MindNutrientsPage'))
+const GalleryPage = lazy(() => import('@/pages/inner/GalleryPage'))
+
+function PageFallback() {
+  return (
+    <div className="flex min-h-[70svh] items-center justify-center px-5 pt-24">
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--iu-border-subtle)] border-t-[var(--iu-primary)] motion-reduce:hidden" />
+    </div>
+  )
+}
+
 export function Home() {
   const { theme, toggleTheme } = useTheme()
+  const reduce = useReducedMotion()
   const [activeView, setActiveView] = useState('home')
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [loginOpen, setLoginOpen] = useState(false)
@@ -98,19 +118,67 @@ export function Home() {
       />
 
       <main id="main-content" className="w-full">
-        {activeView === 'home' && homeData ? (
-          <HomeLounge
-            data={homeData}
-            theme={theme}
-            onNavigateView={handleSelectView}
-            onScrollToSection={handleScrollToSection}
-          />
-        ) : activeView !== 'home' ? (
-          <PhasePreview
-            item={currentNavItem}
-            onBackHome={() => handleSelectView('home')}
-          />
-        ) : null}
+        <AnimatePresence mode="wait">
+          {activeView === 'home' && homeData ? (
+            <motion.div
+              key="view-home"
+              initial={reduce ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -10 }}
+              transition={
+                reduce
+                  ? { duration: 0 }
+                  : { duration: 0.36, ease: [0.16, 1, 0.3, 1] }
+              }
+            >
+              <HomeLounge
+                data={homeData}
+                theme={theme}
+                onNavigateView={handleSelectView}
+                onScrollToSection={handleScrollToSection}
+              />
+            </motion.div>
+          ) : activeView !== 'home' ? (
+            <motion.div
+              key={`view-${activeView}`}
+              initial={reduce ? false : { opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: -10 }}
+              transition={
+                reduce
+                  ? { duration: 0 }
+                  : { duration: 0.36, ease: [0.16, 1, 0.3, 1] }
+              }
+            >
+              <Suspense fallback={<PageFallback />}>
+                {activeView === 'booth' ? (
+                  <SpeakBoothPage />
+                ) : activeView === 'matchmaker' ? (
+                  <MatchmakerPage onNavigateView={handleSelectView} />
+                ) : activeView === 'streak' ? (
+                  <StreakArenaPage />
+                ) : activeView === 'immersion' ? (
+                  <ImmersionPage />
+                ) : activeView === 'announcements' ? (
+                  <AnnouncementsPage />
+                ) : activeView === 'committee' ? (
+                  <CommitteePage />
+                ) : activeView === 'startup' ? (
+                  <StartupLaunchPage />
+                ) : activeView === 'nutrients' ? (
+                  <MindNutrientsPage />
+                ) : activeView === 'gallery' ? (
+                  <GalleryPage />
+                ) : (
+                  <PhasePreview
+                    item={currentNavItem}
+                    onBackHome={() => handleSelectView('home')}
+                  />
+                )}
+              </Suspense>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </main>
 
       <footer className="border-t border-[var(--iu-border-subtle)] bg-[var(--iu-bg)] px-5 py-10 sm:px-8">

@@ -130,7 +130,7 @@ function FresnelSphere({ isDark }) {
     haloUniforms.uColor.value.lerp(isDark ? targets.dHalo : targets.lHalo, k)
     haloUniforms.uOpacity.value = THREE.MathUtils.lerp(
       haloUniforms.uOpacity.value,
-      isDark ? 0.85 : 0.48,
+      isDark ? 0.85 : 0.62,
       k
     )
   })
@@ -288,6 +288,54 @@ function TrajectoryArc({ startVec, endVec, color, isHighlighted, isDimmed, speed
   )
 }
 
+function CoordinateRing({ isDark }) {
+  const ringRef = useRef(null)
+  const tickCount = 72
+  const innerR = GLOBE_RADIUS * 1.13
+  const outerR = GLOBE_RADIUS * 1.165
+
+  const tickPositions = useMemo(() => {
+    const arr = new Float32Array(tickCount * 2 * 3)
+    for (let i = 0; i < tickCount; i += 1) {
+      const a = (i / tickCount) * Math.PI * 2
+      const isMajor = i % 9 === 0
+      const r2 = isMajor ? outerR + 0.045 : outerR
+      const idx = i * 6
+      arr[idx] = Math.cos(a) * innerR
+      arr[idx + 1] = 0
+      arr[idx + 2] = Math.sin(a) * innerR
+      arr[idx + 3] = Math.cos(a) * r2
+      arr[idx + 4] = 0
+      arr[idx + 5] = Math.sin(a) * r2
+    }
+    return arr
+  }, [innerR, outerR])
+
+  useFrame((_, delta) => {
+    if (ringRef.current) ringRef.current.rotation.y += delta * 0.025
+  })
+
+  return (
+    <group ref={ringRef} rotation={[0.18, 0, -0.06]}>
+      <lineSegments>
+        <bufferGeometry>
+          <bufferAttribute
+            attach="attributes-position"
+            count={tickCount * 2}
+            array={tickPositions}
+            itemSize={3}
+          />
+        </bufferGeometry>
+        <lineBasicMaterial
+          color={isDark ? '#60A5FA' : '#1D4ED8'}
+          transparent
+          opacity={isDark ? 0.28 : 0.22}
+        />
+      </lineSegments>
+    </group>
+  )
+}
+
 function OrbitDust({ isDark }) {
   const outerRef = useRef(null)
   const innerRef = useRef(null)
@@ -406,6 +454,7 @@ function HubPin({ hub, isActive, isDark, onSelect, onHover }) {
 
 function GlobeRig({ isDark, activeHubId, onHoverHub, onSelectHub, scrollProgressRef, pointerRef }) {
   const groupRef = useRef(null)
+  const driftRef = useRef(0)
 
   const hubMap = useMemo(() => {
     const map = {}
@@ -422,8 +471,18 @@ function GlobeRig({ isDark, activeHubId, onHoverHub, onSelectHub, scrollProgress
     const py = pointerRef?.current?.y ?? state.pointer.y
     const k = Math.min(1, delta * 3.2)
 
-    const targetRotY = -2.72 + state.clock.elapsedTime * 0.06 + px * 0.34 + sp * 0.78
-    const targetRotX = 0.24 + py * 0.16 + sp * 0.2
+    // Subtle interactive rotation bias toward the hovered campus hub
+    const activeHub = activeHubId ? hubMap[activeHubId] : null
+    const hubBiasY = activeHub
+      ? THREE.MathUtils.clamp((77.2 - activeHub.lon) * (Math.PI / 180) * 0.38, -0.58, 0.58)
+      : 0
+    const hubBiasX = activeHub
+      ? THREE.MathUtils.clamp((activeHub.lat - 22) * (Math.PI / 180) * 0.28, -0.22, 0.22)
+      : 0
+
+    driftRef.current += delta * (activeHub ? 0.012 : 0.06)
+    const targetRotY = -2.72 + driftRef.current + hubBiasY + px * 0.28 + sp * 0.78
+    const targetRotX = 0.24 + hubBiasX + py * 0.14 + sp * 0.2
     const targetScale = 1 + sp * 0.16
 
     groupRef.current.rotation.y = THREE.MathUtils.lerp(groupRef.current.rotation.y, targetRotY, k)
@@ -437,6 +496,7 @@ function GlobeRig({ isDark, activeHubId, onHoverHub, onSelectHub, scrollProgress
     <group ref={groupRef}>
       <FresnelSphere isDark={isDark} />
       <ContinentDots isDark={isDark} />
+      <CoordinateRing isDark={isDark} />
 
       {[0, 1, 2, 3].map((idx) => (
         <SpeechWaveRibbon

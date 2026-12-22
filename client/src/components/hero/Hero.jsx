@@ -43,6 +43,7 @@ export function Hero({ theme, onNavigateView, onScrollToSection }) {
   const watermarkRef = useRef(null)
   const copyRef = useRef(null)
   const headlineWrapRef = useRef(null)
+  const globeStageRef = useRef(null)
   const cardBoothRef = useRef(null)
   const cardGlobalRef = useRef(null)
   const cardProjectsRef = useRef(null)
@@ -158,6 +159,10 @@ export function Hero({ theme, onNavigateView, onScrollToSection }) {
           }
           if (copyRef.current) {
             copyRef.current.style.transform = `translateY(${-p * 26}px)`
+          }
+          if (globeStageRef.current) {
+            globeStageRef.current.style.transform = `translateY(${-p * 18}px)`
+            globeStageRef.current.style.opacity = String(Math.max(0.55, 1 - p * 0.42).toFixed(3))
           }
         },
       })
@@ -335,6 +340,7 @@ export function Hero({ theme, onNavigateView, onScrollToSection }) {
         {/* Right 3D Volumetric Community Globe + Magnetic Frosted Story Cards */}
         <div
           id="hologram-text-overlay"
+          ref={globeStageRef}
           data-hero-reveal
           className="relative flex min-h-[380px] items-center justify-center sm:min-h-[460px] lg:col-span-6 lg:min-h-[520px]"
         >

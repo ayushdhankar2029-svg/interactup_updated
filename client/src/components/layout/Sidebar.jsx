@@ -1,5 +1,11 @@
 import { useEffect } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from 'motion/react'
 import {
   Award,
   Brain,
@@ -61,6 +67,12 @@ export function Sidebar({
   onOpenLogin,
 }) {
   const reduce = useReducedMotion()
+  const { scrollYProgress } = useScroll()
+  const progressX = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 32,
+    mass: 0.25,
+  })
 
   useEffect(() => {
     if (!drawerOpen) return undefined
@@ -154,6 +166,19 @@ export function Sidebar({
             </button>
           </div>
         </nav>
+
+        {/* Subtle scroll-progress hairline synced to page scroll */}
+        {!reduce && (
+          <motion.div
+            aria-hidden="true"
+            style={{
+              scaleX: progressX,
+              background:
+                'linear-gradient(90deg, var(--iu-primary) 0%, var(--iu-secondary) 55%, var(--iu-indigo) 100%)',
+            }}
+            className="pointer-events-none absolute inset-x-0 -bottom-px h-[2px] origin-left"
+          />
+        )}
       </header>
 
       {/* Slide-out full navigation drawer (all 11 verified menu items) */}
@@ -258,36 +283,57 @@ export function Sidebar({
                                     }
                                   }}
                                   className={cn(
-                                    'flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
+                                    'group relative flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
                                     isActive
-                                      ? 'bg-[var(--iu-primary-soft)] font-semibold text-[var(--iu-primary)]'
+                                      ? 'font-semibold text-[var(--iu-primary)]'
                                       : 'text-[var(--iu-ink)]/80 hover:bg-[var(--iu-surface)] hover:text-[var(--iu-ink)]'
                                   )}
                                 >
-                                  <span className="flex min-w-0 items-center gap-3">
+                                  {isActive && (
+                                    <>
+                                      <motion.span
+                                        layoutId="drawer-active-bg"
+                                        aria-hidden="true"
+                                        transition={
+                                          reduce
+                                            ? { duration: 0 }
+                                            : { duration: 0.34, ease: [0.16, 1, 0.3, 1] }
+                                        }
+                                        className="absolute inset-0 rounded-xl bg-[var(--iu-primary-soft)]"
+                                      />
+                                      <motion.span
+                                        layoutId="drawer-active-rail"
+                                        aria-hidden="true"
+                                        transition={
+                                          reduce
+                                            ? { duration: 0 }
+                                            : { duration: 0.34, ease: [0.16, 1, 0.3, 1] }
+                                        }
+                                        className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[var(--iu-primary)]"
+                                      />
+                                    </>
+                                  )}
+
+                                  <span className="relative z-10 flex min-w-0 items-center gap-3 transition-transform duration-200 group-hover:translate-x-0.5">
                                     <Icon
                                       size={17}
                                       aria-hidden
                                       className={cn(
-                                        'shrink-0',
+                                        'shrink-0 transition-colors',
                                         isActive
                                           ? 'text-[var(--iu-primary)]'
-                                          : 'text-[var(--iu-muted)]'
+                                          : 'text-[var(--iu-muted)] group-hover:text-[var(--iu-ink)]'
                                       )}
                                     />
                                     <span className="truncate">{item.label}</span>
                                   </span>
 
-                                  {isActive ? (
+                                  {isActive && (
                                     <span
                                       aria-hidden
-                                      className="h-2 w-2 shrink-0 rounded-full bg-[var(--iu-primary)]"
+                                      className="relative z-10 h-2 w-2 shrink-0 rounded-full bg-[var(--iu-primary)]"
                                     />
-                                  ) : item.id !== 'home' ? (
-                                    <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[var(--iu-muted)]">
-                                      P2
-                                    </span>
-                                  ) : null}
+                                  )}
                                 </a>
                               </motion.li>
                             )

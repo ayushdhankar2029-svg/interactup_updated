@@ -346,15 +346,28 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
                     aria-pressed={isActive}
                     onClick={() => setSelectedTrackId(track.id)}
                     className={cn(
-                      'flex items-center gap-4 rounded-2xl border p-4 text-left transition-all cursor-pointer',
+                      'relative flex items-center gap-4 overflow-hidden rounded-2xl border p-4 text-left transition-all cursor-pointer',
                       isActive
                         ? 'border-[var(--iu-primary)] bg-[var(--iu-bg)] shadow-sm'
                         : 'border-[var(--iu-border-subtle)] bg-[var(--iu-bg)]/60 hover:border-[var(--iu-border)]'
                     )}
                   >
+                    {isActive && (
+                      <motion.span
+                        layoutId="live-project-active-rail"
+                        aria-hidden="true"
+                        transition={
+                          reduce
+                            ? { duration: 0 }
+                            : { duration: 0.34, ease: [0.16, 1, 0.3, 1] }
+                        }
+                        className="absolute bottom-3 left-0 top-3 w-[3px] rounded-r-full bg-[var(--iu-primary)]"
+                      />
+                    )}
                     <span
                       className={cn(
-                        'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl',
+                        'inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-300',
+                        isActive && 'scale-105',
                         BADGE_STYLE[track.accent]
                       )}
                     >
@@ -403,52 +416,81 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
                     aria-pressed={isActive}
                     onClick={() => setInitiativeFilter(filter)}
                     className={cn(
-                      'rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
+                      'relative rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer',
                       isActive
-                        ? 'bg-[var(--iu-primary)] text-[var(--iu-primary-fg)]'
+                        ? 'text-[var(--iu-primary-fg)]'
                         : 'text-[var(--iu-muted)] hover:text-[var(--iu-ink)]'
                     )}
                   >
-                    {filter}
+                    {isActive && (
+                      <motion.span
+                        layoutId="initiative-filter-pill"
+                        aria-hidden="true"
+                        transition={
+                          reduce
+                            ? { duration: 0 }
+                            : { duration: 0.34, ease: [0.16, 1, 0.3, 1] }
+                        }
+                        className="absolute inset-0 rounded-full bg-[var(--iu-primary)]"
+                      />
+                    )}
+                    <span className="relative z-10">{filter}</span>
                   </button>
                 )
               })}
             </div>
           </div>
 
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredInitiatives.map((item) => (
-              <article
-                key={item.title}
-                onPointerMove={handleCardPointer}
-                className="campus-card spotlight-card rounded-2xl p-6"
-              >
-                <span
-                  className={cn(
-                    'inline-block rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em]',
-                    BADGE_STYLE[item.accent]
-                  )}
+          <motion.div
+            layout
+            className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+          >
+            <AnimatePresence mode="popLayout">
+              {filteredInitiatives.map((item) => (
+                <motion.article
+                  key={item.title}
+                  layout={!reduce}
+                  initial={reduce ? false : { opacity: 0, scale: 0.96, y: 10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                  transition={
+                    reduce
+                      ? { duration: 0 }
+                      : { duration: 0.34, ease: [0.16, 1, 0.3, 1] }
+                  }
+                  onPointerMove={handleCardPointer}
+                  className="campus-card spotlight-card rounded-2xl p-6"
                 >
-                  {item.group}
-                </span>
-                <h4 className="mt-4 font-display text-lg font-bold text-[var(--iu-ink)]">
-                  {item.title}
-                </h4>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--iu-muted)]">
-                  {item.desc}
-                </p>
-              </article>
-            ))}
-          </div>
+                  <span
+                    className={cn(
+                      'inline-block rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em]',
+                      BADGE_STYLE[item.accent]
+                    )}
+                  >
+                    {item.group}
+                  </span>
+                  <h4 className="mt-4 font-display text-lg font-bold text-[var(--iu-ink)]">
+                    {item.title}
+                  </h4>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--iu-muted)]">
+                    {item.desc}
+                  </p>
+                </motion.article>
+              ))}
+            </AnimatePresence>
+          </motion.div>
         </Reveal>
       </section>
+
+      {/* Feathered transition bridge */}
+      <div aria-hidden className="section-bridge-to-deep h-10 w-full opacity-55" />
 
       {/* 6. College & University Partnerships */}
       <section
         id="home-campus-collab-section"
-        className="scroll-mt-20 border-b border-[var(--iu-border-subtle)] bg-[var(--iu-surface)]/55 py-20"
+        className="scroll-mt-20 border-b border-[var(--iu-border-subtle)] bg-[var(--iu-surface)]/55 pb-20 pt-10"
       >
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <Reveal className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-start">
             <div className="space-y-6">
               <SectionHeading
@@ -488,7 +530,11 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
 
               <div className="grid gap-3 sm:grid-cols-2">
                 {data.campusBenefits.map((benefit) => (
-                  <article key={benefit.index} className="campus-card rounded-2xl p-5">
+                  <article
+                    key={benefit.index}
+                    onPointerMove={handleCardPointer}
+                    className="campus-card spotlight-card rounded-2xl p-5"
+                  >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--iu-secondary-text)]">
                         {benefit.tag}
@@ -514,15 +560,18 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
+
+      {/* Feathered transition bridge */}
+      <div aria-hidden className="section-bridge-to-base h-10 w-full opacity-55" />
 
       {/* 7. Public Speaking Guide & FAQ */}
       <section
         id="home-public-speaking-faq"
-        className="scroll-mt-20 border-b border-[var(--iu-border-subtle)] bg-[var(--iu-bg)] py-20"
+        className="scroll-mt-20 border-b border-[var(--iu-border-subtle)] bg-[var(--iu-bg)] pb-20 pt-10"
       >
-        <div className="mx-auto max-w-4xl px-5 sm:px-8">
+        <Reveal className="mx-auto max-w-4xl px-5 sm:px-8">
           <SectionHeading
             align="center"
             eyebrow="Public Speaking Guide & FAQ"
@@ -536,7 +585,8 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
               return (
                 <div
                   key={faq.q}
-                  className="overflow-hidden rounded-2xl border border-[var(--iu-border-subtle)] bg-[var(--iu-surface)]/55"
+                  onPointerMove={handleCardPointer}
+                  className="spotlight-card relative overflow-hidden rounded-2xl border border-[var(--iu-border-subtle)] bg-[var(--iu-surface)]/55 transition-colors hover:border-[var(--iu-border)]"
                 >
                   <button
                     type="button"
@@ -562,7 +612,7 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
                         initial={reduce ? { opacity: 1 } : { height: 0, opacity: 0 }}
                         animate={reduce ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
                         exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                        transition={{ duration: reduce ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+                        transition={{ duration: reduce ? 0 : 0.34, ease: [0.16, 1, 0.3, 1] }}
                         className="overflow-hidden"
                       >
                         <p className="border-t border-[var(--iu-border-subtle)] px-5 pb-5 pt-4 text-sm leading-relaxed text-[var(--iu-muted)] sm:px-6 sm:text-[0.95rem]">
@@ -575,13 +625,19 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
               )
             })}
           </div>
-        </div>
+        </Reveal>
       </section>
 
+      {/* Feathered transition bridge */}
+      <div aria-hidden className="section-bridge-to-deep h-10 w-full opacity-55" />
+
       {/* 8. Centralized Application Portal (#portal) */}
-      <section id="portal" className="scroll-mt-20 bg-[var(--iu-surface)]/55 py-20">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="rounded-3xl border border-[var(--iu-border-subtle)] bg-[var(--iu-bg)] p-7 shadow-[var(--iu-card-shadow)] sm:p-10">
+      <section id="portal" className="scroll-mt-20 bg-[var(--iu-surface)]/55 pb-20 pt-10">
+        <Reveal className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div
+            onPointerMove={handleCardPointer}
+            className="spotlight-card relative overflow-hidden rounded-3xl border border-[var(--iu-border-subtle)] bg-[var(--iu-bg)] p-7 shadow-[var(--iu-card-shadow)] sm:p-10"
+          >
             <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
               <SectionHeading
                 eyebrow="Centralized Application Portal"
@@ -627,7 +683,7 @@ export function HomeLounge({ data, theme, onNavigateView, onScrollToSection }) {
               backend/Firestore schemas are provided.
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
     </div>
   )
